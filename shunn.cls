@@ -1,0 +1,89 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesClass{shunn}[Modern Manuscript Format]
+\DeclareOption{a4paper}{\PassOptionsToClass{\CurrentOption}{article}}
+\DeclareOption{a5paper}{\PassOptionsToClass{\CurrentOption}{article}}
+\DeclareOption{b5paper}{\PassOptionsToClass{\CurrentOption}{article}}
+\DeclareOption{letterpaper}{\PassOptionsToClass{\CurrentOption}{article}}
+\DeclareOption{legalpaper}{\PassOptionsToClass{\CurrentOption}{article}}
+\ProcessOptions\relax
+\LoadClass[12pt]{article}
+\setlength\parindent{0.5in}
+\setlength{\parskip}{0pt}
+\setlength{\oddsidemargin}{0pt}
+\setlength{\topmargin}{0pt}
+\setlength{\textwidth}{\paperwidth}
+\addtolength{\textwidth}{-2in}
+\setlength{\textheight}{\paperheight}
+\addtolength{\textheight}{-2in}
+\addtolength{\textheight}{-\headheight}
+\addtolength{\textheight}{-\headsep}
+\newcommand{\MyAuthor}{}
+\let\Originalauthor\author
+\renewcommand{\author}[1]{
+  \Originalauthor{#1}
+  \renewcommand{\MyAuthor}{#1}
+}
+\makeatletter
+\newcommand{\@headertitle}{}
+\newcommand{\headertitle}[1]{\renewcommand{\@headertitle}{#1 / \thepage}}
+\newcommand{\@byline}{}
+\newcommand{\byline}[1]{\renewcommand{\@byline}{#1}}
+\newcommand{\@wordcount}{}
+\newcommand{\wordcount}[1]{\renewcommand{\@wordcount}{#1}}
+\newcommand{\@credentials}{}
+\newcommand{\credentials}[1]{\renewcommand{\@credentials}{#1}}
+\newcommand{\@address}{}
+\newcommand{\address}[1]{\renewcommand{\@address}{#1}}
+\renewcommand{\@maketitle}{
+  \newlength\@firstpageskip
+  \setlength\@firstpageskip{0.5\paperheight}
+  \addtolength\@firstpageskip{-1in}
+  \addtolength\@firstpageskip{-\headheight}
+  \addtolength\@firstpageskip{-\headsep}
+  \begin{minipage}{\linewidth}\vspace*{\@firstpageskip}\end{minipage}
+  \let\footnote\thanks
+
+  {\centering
+    \@title
+
+    \@byline
+
+  }
+  \vspace{\baselineskip}
+}
+\let\originalmaketitle\maketitle
+\newcommand{\ps@firstpage}{
+  \newsavebox\thefirstheader
+  \newsavebox\thefirstheaderleft
+  \begin{lrbox}{\thefirstheader}
+    \begin{minipage}[t]{\linewidth}
+      \linespread{1}\selectfont
+      \setlength{\tabcolsep}{0pt}
+      \begin{tabular*}{\linewidth}[t]{@{\extracolsep{\fill}}lr}
+        \begin{tabular}[t]{l}
+          \MyAuthor \\
+          \@address \\
+          \\
+          \@credentials
+        \end{tabular} &
+        \begin{tabular}[t]{r}
+          \@wordcount
+        \end{tabular}
+      \end{tabular*}
+    \end{minipage}
+  \end{lrbox}
+  \renewcommand{\@evenhead}{\smash{\usebox{\thefirstheader}}}
+  \renewcommand{\@oddhead}{\@evenhead}
+}
+\renewcommand{\maketitle}{
+  \originalmaketitle
+  \thispagestyle{firstpage}
+}
+\pagestyle{myheadings}
+\renewcommand{\@evenhead}{\hfill\@headertitle}
+\renewcommand{\@oddhead}{\@evenhead}
+\makeatother
+\newcommand{\textbreak}{\par\begin{center}\#\end{center}\par}
+\newcommand{\textend}{\par\begin{center}END\end{center}\par}
+\linespread{2}\selectfont
+\raggedright
